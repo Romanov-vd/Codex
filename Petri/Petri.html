@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гинекология · Учебная модель</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#182f4b;font:16px/1.4 "Segoe UI",Arial,sans-serif}
+main{width:min(100%,1040px);margin:auto;padding:20px}
+header,.row,nav,.buttons,.check,.steps{display:flex;align-items:center;gap:12px}
+header{background:#142f50;color:white;padding:19px 24px;border-radius:15px 15px 0 0}
+header svg{width:53px;height:53px;flex-shrink:0} header small{color:#c6d9eb;font-size:15px} h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.4px}h2{font-size:22px}h3{font-size:17px}
+.tag{margin-left:auto;background:#254665;border-radius:8px;padding:8px 13px;color:#e5f4ff;font-size:15px}
+nav{padding:0 24px;border-bottom:1px solid #d5e0ec;gap:24px}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer;background:white;border:1px solid #bacbdc;border-radius:8px;padding:9px 16px;font-weight:600}
+button:hover,select:hover,.check:hover{background:#e8f4ff}button:disabled{opacity:.5;cursor:default}
+nav button{padding:15px 0 12px;border:0;border-bottom:3px solid transparent;border-radius:0;color:#586d83}
+nav button.active{border-color:#1267c5;color:#115eaf}
+article{background:white;border-radius:0 0 15px 15px;box-shadow:0 4px 16px #1636590d}
+section{padding:21px 24px} .row{justify-content:space-between;flex-wrap:wrap}
+p,small{color:#526a80}p{margin-top:4px} .group{margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:8px}
+.check{border:1px solid #d4dfeb;background:#f6f9fc;padding:8px 12px;border-radius:7px;cursor:pointer;font-size:17px;font-weight:600;gap:10px}
+.check:has(input:checked){color:#0a549e;background:#e4f2ff;border-color:#76b0ea}
+input[type=checkbox]{margin:0;width:18px;height:18px;accent-color:#1267c5;flex-shrink:0;cursor:pointer}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:18px}.extra .grid{grid-template-columns:1fr 1fr}
+.buttons{justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid #dce5ef;flex-wrap:wrap}
+.buttons>span{margin-right:auto;color:#435d75;font-weight:600}
+.primary{background:#1164bb;color:white;border-color:#1164bb;padding-inline:24px}.primary:hover{background:#084c92}
+.note{padding:13px 15px;background:#f0f5fb;border-radius:9px;margin:12px 0;color:#314f6c}
+select{padding:7px 10px;font-size:15px}.summary{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.chip{padding:8px 14px;border:1px solid #acd9d0;border-radius:8px;background:#ebf9f5;color:#006554;font-weight:bold;font-size:18px}
+.chip b{margin-left:10px}.panel{padding:16px 18px;margin-top:16px;border:1px solid #d3dfed;border-radius:10px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:12px}
+.bar{height:8px;background:#dfe8f3;margin:7px 0;border-radius:10px;overflow:hidden}.bar div{height:100%;background:#4284c6}.bar .ok{background:#078574}
+.steps{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}.steps span{background:#e9f2fc;color:#144d84;min-width:41px;border-radius:6px;padding:5px;text-align:center;font-weight:600}
+summary{cursor:pointer;font-weight:600;color:#1c5285}details{margin-top:17px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #dce4ef}th{background:#eff4fa}
+textarea{width:100%;height:280px;padding:13px;margin:16px 0;border:1px solid #aebed0;border-radius:8px}
+.named .grid{grid-template-columns:repeat(2,1fr)}.named .extra{display:block}.named .check{font-size:15px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:720px){main{padding:5px}header,section{padding:14px}header small{font-size:12px}h1{font-size:21px}.tag,header svg{display:none}nav{gap:13px;padding:0 10px;font-size:14px;flex-wrap:wrap}.grid{grid-template-columns:repeat(3,1fr)}.extra{display:block}.bars{grid-template-columns:1fr 1fr}.buttons{gap:7px}.buttons>span{width:100%}.check{padding:8px}.named .grid{grid-template-columns:1fr}.panel{padding:12px}.steps{grid-template-columns:repeat(5,1fr)}button{padding:8px 10px}.primary{padding:8px 13px}td{word-break:normal;overflow-wrap:anywhere;padding:4px}table{font-size:14px}}
+@media print{body{background:white}nav,.buttons,button,.tag{display:none}header{color:#132d4c}header small{color:#32506c}main,section{padding:0}.panel,tr{break-inside:avoid}}
+
+#fields{display:grid;grid-template-columns:1fr 1.04fr;gap:24px}
+.grid{display:block;margin-top:3px}
+.check{font-size:16px;line-height:1.16;font-weight:400;padding:4px 5px;background:white;border:1px solid transparent;gap:6px;border-radius:4px;min-height:28px}
+.check small{width:29px;flex-shrink:0;font-size:14px;color:#516982}
+.check:has(input:checked){font-weight:600;background:#e6f3ff;border-color:#e6f3ff}
+.check input{width:16px;height:16px}
+.group{margin-top:12px}.group h3{color:#16588e;border-bottom:1px solid #c9d9e8;padding-bottom:3px}
+.diagnosis{font-size:22px;font-weight:700;color:#125c99}.chip{font-size:16px;display:flex;justify-content:space-between;align-items:center;font-weight:500;gap:5px}
+.chip b{white-space:nowrap;margin-left:4px}.summary{display:grid;grid-template-columns:1fr 1fr}
+.note{padding:14px 18px}.panel{margin-top:13px;padding:13px 15px}
+.buttons{margin-top:16px}.steps span{font-size:15px}
+header{padding:14px 24px}nav button{padding:10px 0}section{padding:14px 24px 18px}
+@media(max-width:800px){#fields,.summary{display:block}.chip{margin:5px 0}.check{padding:7px 4px}nav{gap:9px;font-size:13px}section{padding:13px}}
+</style>
+<main>
+<header><svg viewBox="0 0 60 60" fill="none" stroke="#90d5fd" stroke-width="3"><path d="M14 13L30 30 14 47M30 30H48"/><circle cx="12" cy="12" r="8" fill="#142f50"/><circle cx="12" cy="48" r="8" fill="#142f50"/><rect x="28" y="19" width="4" height="22" fill="white" stroke="white"/><circle cx="49" cy="30" r="8" fill="#142f50"/><circle cx="49" cy="30" r="2" fill="#90d5fd"/></svg><div><h1>Гинекология · Сеть Петри</h1><small>58 позиций &nbsp;·&nbsp; 47 переходов &nbsp;·&nbsp; 143 дуги</small></div><div class="tag">Учебная модель</div></header>
+<article>
+<nav><button class="active">Ввод данных</button><button>Результат</button><button>Переходы</button><button>Справочник</button></nav>
+<section id="form">
+<div class="row"><h2>Данные пациентки</h2><select id="example" aria-label="Готовые примеры"><option value="">Загрузить пример</option><option value="1">Пример 1 · Эндометриоз</option><option value="2">Пример 2 · Фибромиома</option><option value="3">Пример 3 · Аденомиоз</option><option value="4">Пример 4 · Аденокарцинома</option></select></div>
+<p>Отметьте выявленные признаки. Если данных нет, оставьте поле пустым.</p>
+<div id="fields"></div>
+<div class="buttons"><span id="counter"></span><button id="clear">Сбросить</button><button id="single">Один шаг</button><button class="primary" id="go">Выполнить</button></div>
+</section>
+<section hidden id="results"></section>
+<section hidden><h2>Правила срабатывания</h2><p>Коэффициент перед позицией обозначает вес дуги. По умолчанию вес равен единице.</p><div id="rules" style="margin-top:16px"></div></section>
+<section hidden><h2>Описание позиций</h2><p>Обозначения из сети Петри и таблицы признаков.</p><div id="dict" style="margin-top:16px"></div></section>
+</article></main>
+<script>
+const $=s=>document.getElementById(s), seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const M=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0)))).exports;
+const groups=[[1,11,'Анамнез'],[16,21,'Осмотр гинеколога'],[26,35,'УЗИ'],[41,42,'МРТ'],[48,49,'Планирование беременности']];
+const all=seq(1,58), sources=all.filter(M.source), exits=[50,51,53,54,55,56,57,58];
+const samples=[[], [1, 2, 3, 4, 5, 6, 18, 26, 27, 29, 48], [16, 17, 26, 27, 28, 30, 31, 32, 35, 42, 49], [1, 3, 4, 5, 16, 18, 26, 28, 32, 34, 48], [8, 10, 16, 17, 26, 27, 28, 30, 31, 32, 35, 41]],labels={"1": "Проблемы с мочеиспусканием", "2": "Снижение фертильности", "3": "Нарушение менструального цикла", "4": "Боль в нижней части живота", "5": "Наличие мигрени", "6": "Слабость", "7": "Перенесённые аборты", "8": "Лихорадка неясного генеза", "9": "Признаки анемии", "10": "Кровянистые выделения вне цикла", "11": "Наследственность", "12": "Симптомы, похожие на эндометриоз матки", "13": "Симптомы, похожие на фибромиому матки", "14": "Симптомы, похожие на аденомиоз матки", "15": "Симптомы, похожие на аденокарциному матки", "16": "Увеличение матки при бимануальном осмотре", "17": "Увеличение регионарных лимфоузлов", "18": "Болезненность матки при бимануальном осмотре", "19": "Узловатая матка при пальпации", "20": "Подслизистый узел, пролабирующий через шейку матки", "21": "Бугристая поверхность матки", "22": "Осмотр врача при подозрении на эндометриоз матки", "23": "Осмотр врача при подозрении на фибромиому матки", "24": "Осмотр врача при подозрении на аденомиоз матки", "25": "Осмотр врача при подозрении на аденокарциному матки", "26": "Увеличение размеров матки", "27": "Деформация наружного контура матки узлами", "28": "Неоднородная эхоструктура миометрия", "29": "Множественные узлы", "30": "Единичные узлы", "31": "Кальцинаты в отграниченном узле миометрия", "32": "Асимметричное утолщение стенок матки", "33": "Эндометрий > 4 мм при постменопаузальном кровотечении", "34": "Гиперэхогенные островки в миометрии", "35": "Нечёткие контуры матки", "36": "УЗИ, характерное для эндометриоза матки", "37": "УЗИ, характерное для фибромиомы матки", "38": "УЗИ, характерное для аденомиоза матки", "39": "УЗИ, характерное для аденокарциномы матки", "40": "Подозрение на опухоль", "41": "Накопление контраста на МРТ", "42": "Контраст не накапливается на МРТ", "43": "Эндометриоз матки", "44": "Фибромиома матки", "45": "Аденомиоз матки", "46": "Аденокарцинома матки", "47": "Использование гормональной терапии", "48": "Планируется беременность", "49": "Не планируется беременность", "50": "Приём прогестагенов", "51": "Использование препаратов для снижения избыточной гормональной стимуляции (ВМС, КОК, аГнРГ)", "52": "Симптоматическая помощь", "53": "Приём НПВС", "54": "Приём препаратов железа", "55": "УЗИ и осмотр гинеколога каждые 6–12 месяцев", "56": "Проведение оперативного вмешательства", "57": "Проведение лучевой терапии", "58": "Проведение химиотерапии"},briefs={"1": "Нарушения мочеиспускания", "2": "Снижение фертильности", "3": "Нарушение менструального цикла", "4": "Боль внизу живота", "5": "Мигрень", "6": "Слабость", "7": "Перенесённые аборты", "8": "Лихорадка неясного генеза", "9": "Признаки анемии", "10": "Кровянистые выделения вне цикла", "11": "Наследственная предрасположенность", "12": "Симптомы, похожие на эндометриоз матки", "13": "Симптомы, похожие на фибромиому матки", "14": "Симптомы, похожие на аденомиоз матки", "15": "Симптомы, похожие на аденокарциному матки", "16": "Увеличение матки при осмотре", "17": "Увеличение регионарных лимфоузлов", "18": "Болезненность матки при осмотре", "19": "Узловатость матки при пальпации", "20": "Подслизистый узел в канале шейки матки", "21": "Бугристая поверхность матки", "22": "Осмотр врача при подозрении на эндометриоз матки", "23": "Осмотр врача при подозрении на фибромиому матки", "24": "Осмотр врача при подозрении на аденомиоз матки", "25": "Осмотр врача при подозрении на аденокарциному матки", "26": "Увеличение размеров матки", "27": "Деформация контура матки узлами", "28": "Неоднородная эхоструктура миометрия", "29": "Множественные узлы", "30": "Единичные узлы", "31": "Кальцинаты в узле миометрия", "32": "Асимметричное утолщение стенок матки", "33": "Эндометрий > 4 мм при кровотечении после менопаузы", "34": "Гиперэхогенные островки в миометрии", "35": "Нечёткие контуры матки", "36": "УЗИ, характерное для эндометриоза матки", "37": "УЗИ, характерное для фибромиомы матки", "38": "УЗИ, характерное для аденомиоза матки", "39": "УЗИ, характерное для аденокарциномы матки", "40": "Подозрение на опухоль", "41": "Контраст накапливается", "42": "Контраст не накапливается", "43": "Эндометриоз матки", "44": "Фибромиома матки", "45": "Аденомиоз матки", "46": "Аденокарцинома матки", "47": "Использование гормональной терапии", "48": "Планируется", "49": "Не планируется", "50": "Приём прогестагенов", "51": "Снижение гормональной стимуляции (ВМС, КОК, аГнРГ)", "52": "Симптоматическая помощь", "53": "Приём НПВС", "54": "Приём препаратов железа", "55": "УЗИ и осмотр гинеколога каждые 6–12 месяцев", "56": "Проведение оперативного вмешательства", "57": "Проведение лучевой терапии", "58": "Проведение химиотерапии"};
+let input=[],n=0,mode=0;
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const place=p=>'b'+p+(labels[p]?' · '+esc(labels[p]):'');
+function show(i){document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j);document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j));window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>show(i));
+function draw(){
+ const parts=groups.map(([a,b,title])=>'<div class="group"><h3>'+title+'</h3><div class="grid">'+seq(a,b).map(p=>'<label class="check" title="'+esc(labels[p])+'"><input type="checkbox" id="b'+p+'" '+(input.includes(p)?'checked':'')+'><small>b'+p+'</small><span>'+esc(briefs[p])+'</span></label>').join('')+'</div></div>');
+ $('fields').innerHTML='<div>'+parts.slice(0,2).join('')+'</div><div>'+parts.slice(2).join('')+'</div>';
+}
+function change(){
+ input=sources.filter(p=>$('b'+p).checked);n=0;
+ $('counter').textContent='Выбрано '+input.length+' из 31';
+ $('results').innerHTML='<h2>Результат</h2><p>Для расчёта нажмите «Выполнить» на вкладке «Ввод данных».</p>';
+}
+function sample(i){input=samples[i];draw();change();$('example').value=''}
+$('form').onchange=e=>{if(e.target.id==='example'){if(e.target.value)sample(+e.target.value)}else {const q=+e.target.id.slice(1),alt={41:42,42:41,48:49,49:48,29:30,30:29}[q];if(alt&&e.target.checked)$('b'+alt).checked=false;change()}};
+$('clear').onclick=()=>sample(0);
+const weights=(t,out)=>all.map(p=>[p,(out?M.output_weight:M.input_weight)(t,p)]).filter(x=>x[1]).map(([p,w])=>(w>1?w+' × ':'')+'b'+p).join(' + ');
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+$('rules').innerHTML=table(['Переход','Входы','Выходы'],seq(1,47).map(t=>['d'+t,weights(t,0),weights(t,1)]));
+function download(name,s){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob(['\ufeff',s],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function calc(limit){
+ M.petri_reset(mode);input.forEach(p=>M.mark(p,1));n=0;
+ while(n<limit&&M.petri_step())n++;
+ const next=M.next_transition(), log=Array.from({length:n},(_,i)=>M.event_at(i));
+ const active=exits.filter(M.tokens), rest=all.filter(M.tokens);
+ const bar=(p,w)=>'<div><div class="row"><b>b'+p+'</b><strong>'+M.maximum(p)+' / '+w+'</strong></div><div class="bar"><div class="'+(M.maximum(p)>=w?'ok':'')+'" style="width:'+Math.min(100,100*M.maximum(p)/w)+'%"></div></div></div>';
+ const dx=[43,44,45,46].filter(M.maximum);
+ const reason=dx.map(p=>place(p)).join(' • ') || (M.maximum(40)&&!input.includes(41)&&!input.includes(42)?'b40 · Подозрение на опухоль. Нет данных МРТ.':'Диагностические позиции не достигнуты');
+ const warn='Учебная модель. Результат не является диагнозом или назначением лечения.';
+ const status=M.tokens(47)?'<p>В b47 остались фишки. Для выбора между b50 и b51 учитывается планирование беременности.</p>':'';
+ const brief=next?'Следующий переход — d'+next:!input.length?'Начальная маркировка пуста.':!active.length?'На выходах нет фишек.':'';
+ $('results').innerHTML='<div class="row"><h2>'+(next?'Шаг '+n:'Расчёт завершён')+'</h2><b>Срабатываний — '+n+'</b></div>'+
+ '<div class="note"><h3>'+(next?'Промежуточный результат':'Результат модели')+'</h3><div class="diagnosis">'+reason+'</div><p>'+warn+'</p></div>'+
+ '<div class="panel"><h3>Тактика по схеме</h3>'+(active.length?'<div class="summary">'+active.map(p=>'<span class="chip"><span>b'+p+' · '+esc(briefs[p])+'</span><b>× '+M.tokens(p)+'</b></span>').join('')+'</div>':'')+status+'<p>'+brief+'</p></div>'+
+ '<div class="panel"><h3>Максимум фишек и порог перехода</h3><div class="bars">'+bar(36,5)+bar(37,6)+bar(38,5)+bar(39,4)+'</div><p>Для d36 нужны оба порога по b37 и b39. Для d39 нужен b36, для d40 — b38.</p></div>'+
+ '<div class="panel"><h3>Последовательность срабатываний</h3><div class="steps">'+log.map(t=>'<span>d'+t+'</span>').join('')+'</div></div>'+
+ '<details><summary>Маркировка и журнал по шагам</summary><p>Входы — '+(input.map(place).join(', ')||'нет')+'</p><p>Текущая маркировка — '+(rest.map(p=>place(p)+' × '+M.tokens(p)).join(', ')||'пусто')+'</p>'+table(['Шаг','Переход','Изъято','Добавлено'],log.map((t,i)=>[i+1,'d'+t,weights(t,0),weights(t,1)]))+'</details>'+
+ '<div class="buttons"><button id="back">К вводу</button><button id="export">Скачать отчёт</button>'+(n?'<button id="prev">Назад на шаг</button>':'')+(next?'<button id="forward">Один шаг</button><button class="primary" id="finish">До конца</button>':'')+'</div>';
+ $('back').onclick=()=>show(0);if(n)$('prev').onclick=()=>calc(n-1);
+ if(next){$('forward').onclick=()=>calc(n+1);$('finish').onclick=()=>calc(Infinity)}
+ $('export').onclick=()=>download('Petri.txt',['Сеть Петри','Входы: '+input.map(place).join(', '),warn,reason,'Срабатываний: '+n,next?'Следующий переход: d'+next:'Расчёт завершён','Выходы: '+active.map(p=>place(p)+' × '+M.tokens(p)).join(', '),'Маркировка: '+rest.map(p=>place(p)+' × '+M.tokens(p)).join(', '),'',...log.map((t,i)=>(i+1)+'. d'+t+'   '+weights(t,0)+' → '+weights(t,1))].join('\r\n').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
+ show(1)
+}
+$('go').onclick=()=>calc(Infinity);$('single').onclick=()=>calc(1);
+$('dict').innerHTML=table(['Позиция','Значение'],all.map(p=>['b'+p,esc(labels[p])]));
+sample(0);
+</script></html>
