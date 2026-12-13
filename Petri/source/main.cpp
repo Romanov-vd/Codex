@@ -6,18 +6,18 @@
 #include <wchar.h>
 #include <stdarg.h>
 #include "model.h"
+#include "examples.h"
 #ifdef _MSC_VER
 #pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 #endif
 
 namespace {
 HINSTANCE instance;
-HWND win,box[59],report,numberLabel;
-HFONT body,bold,title;
-HBRUSH white;
-int scale=100,steps=0;
+HWND win,box[59],report,results;
+HFONT body,bold,printFont;
+HBRUSH lavender,pink,white;
+int scale=100;
 int px(int n){return MulDiv(n,scale,100);}
-const int presets[][14]={{},{1,2,3,4,5,6,18,26,27,29,48},{16,17,26,27,28,30,31,32,35,42,49},{1,3,4,5,16,18,26,28,32,34,48},{8,10,16,17,26,27,28,30,31,32,35,41}};
 const wchar_t* labels[]={L"",
     L"Нарушения мочеиспускания",
     L"Снижение фертильности",
@@ -77,131 +77,157 @@ const wchar_t* labels[]={L"",
     L"Проведение оперативного вмешательства",
     L"Проведение лучевой терапии",
     L"Проведение химиотерапии"};
-HWND caption;
 
-HWND item(const wchar_t* type,const wchar_t* text,int x,int y,int w,int h,DWORD style,int id,HFONT font){
-    HWND control=CreateWindowExW(0,type,text,WS_CHILD|WS_VISIBLE|style,px(x),px(y),px(w),px(h),
-        win,(HMENU)(INT_PTR)id,instance,nullptr);
-    SendMessageW(control,WM_SETFONT,(WPARAM)font,TRUE);
-    return control;
-}
-void label(const wchar_t* text,int x,int y,int w,HFONT font){
-    item(L"STATIC",text,x,y,w,26,SS_LEFT,0,font);
-}
-HWND button(const wchar_t* text,int x,int y,int w,int id,bool check=false){
-    return item(L"BUTTON",text,x,y,w,check?27:36,WS_TABSTOP|(check?BS_AUTOCHECKBOX:BS_PUSHBUTTON),id,body);
-}
-bool checked(HWND h){return SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;}
-void check(HWND h,bool v){SendMessageW(h,BM_SETCHECK,v?BST_CHECKED:BST_UNCHECKED,0);}
-void group(const wchar_t* name,int a,int b,int x,int y){
-    label(name,x,y,460,bold);
-    for(int p=a;p<=b;++p){
-        wchar_t s[200];swprintf(s,200,L"b%d    %ls",p,labels[p]);
-        box[p]=button(s,x,y+25+(p-a)*25,480,100+p,true);
-    }
-}
-void display(bool result){
-    for(HWND c=GetWindow(win,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT)) {
-        int id=GetDlgCtrlID(c);
-        if(c==report || id==9 || id==10 || id==8) ShowWindow(c,result?SW_SHOW:SW_HIDE);
-        else if(id!=6 && id!=7 && c!=caption) ShowWindow(c,result?SW_HIDE:SW_SHOW);
-    }
-    SetWindowTextW(caption,result?L"Результат моделирования":L"Гинекология   •   Сеть Петри");
-}
-void changed(){
-    steps=0;int n=0;
-    for(int p=1;p<=58;++p)if(box[p]&&checked(box[p])) ++n;
-    wchar_t s[64];swprintf(s,64,L"Выбрано %d из 31",n);SetWindowTextW(numberLabel,s);
-    display(false);
-}
-void load(int k){
-    for(int p=1;p<=58;++p)if(box[p]){
-        bool v=false;
-        if(!v)for(int j:presets[k])if(j==p)v=true;
-        check(box[p],v);
-    }
-    changed();
-}
+constexpr COLORREF inputBG=RGB(198,199,251);
+const wchar_t* upper[]={L"ЭНДОМЕТРИОЗ МАТКИ",L"ФИБРОМИОМА МАТКИ",L"АДЕНОМИОЗ МАТКИ",L"АДЕНОКАРЦИНОМА МАТКИ"};
 wchar_t text[16384];
 void append(const wchar_t* fmt,...){
     size_t i=wcslen(text);va_list args;va_start(args,fmt);
     vswprintf(text+i,16384-i,fmt,args);va_end(args);
 }
-void calculate(int limit){
-    petri_reset(0);
-    for(int p=1;p<=58;++p)if(box[p])mark(p,checked(box[p]));
-    steps=0;
-    while(steps<limit&&petri_step())++steps;
-    text[0]=0;
-    if(next_transition())append(L"Шаг %d. Следующий переход — d%d.\r\n",steps,next_transition());
-    else append(L"Расчёт завершён. Срабатываний — %d.\r\n",steps);
-    append(L"Учебная модель. Результат не является диагнозом или назначением лечения.\r\n\r\n");
-    bool found=false;
-    for(int p=43;p<=46;++p)if(maximum(p)){append(L"b%d    %ls\r\n",p,labels[p]);found=true;}
-    if(tokens(40))append(L"b40    Подозрение на опухоль. Для продолжения ветви нужны данные МРТ.\r\n");
-    else if(!found)append(L"Диагностические позиции пока не достигнуты.\r\n");
-    append(L"\r\nТАКТИКА ПО СХЕМЕ\r\n");
-    bool any=false;
-    for(int p=50;p<=58;++p)if(p!=52&&tokens(p)){append(L"b%d    %ls    × %d\r\n",p,labels[p],tokens(p));any=true;}
-    if(!any)append(L"На выходах нет фишек.");
-    append(L"\r\n\r\nМАКСИМУМ ФИШЕК / ПОРОГ\r\nb36    %d / 5          b37    %d / 6\r\nb38    %d / 5          b39    %d / 4\r\n",maximum(36),maximum(37),maximum(38),maximum(39));
-    append(L"\r\nПОСЛЕДОВАТЕЛЬНОСТЬ ПЕРЕХОДОВ\r\n");
-    for(int i=0;i<steps;i++)append(L"d%d  ",event_at(i));
-    append(L"\r\n\r\nТЕКУЩАЯ МАРКИРОВКА\r\n");
-    for(int p=1;p<=58;++p)if(tokens(p))append(L"b%d × %d    ",p,tokens(p));
-    append(L"\r\n\r\nЖУРНАЛ СРАБАТЫВАНИЙ\r\n");
-    for(int i=0;i<steps;++i){
-        int t=event_at(i);append(L"%d. d%d     ",i+1,t);
-        for(int p=1;p<=58;++p)if(input_weight(t,p))append(L"%d×b%d ",input_weight(t,p),p);
-        append(L"→ ");
-        for(int p=1;p<=58;++p)if(output_weight(t,p))append(L"b%d ",p);
-        append(L"\r\n");
-    }
-    SetWindowTextW(report,text);display(true);SendMessageW(report,EM_SETSEL,0,0);
+const wchar_t* points(int n){
+    if(n%100>=11 && n%100<=14)return L"баллов";
+    if(n%10==1)return L"балл";
+    if(n%10>=2 && n%10<=4)return L"балла";
+    return L"баллов";
 }
+void formatResult(const Diagnosis& d){
+    text[0]=0;
+    append(L"=== РЕЗУЛЬТАТЫ ДИАГНОСТИКИ ===\r\n\r\n");
+    for(int j=0;j<4;++j)
+        append(L"%ls: %d %ls\r\n",labels[43+j],d.scores[j],points(d.scores[j]));
+    append(L"\r\nВероятный диагноз: ");
+    if (d.winner) append(L"%ls\r\n",upper[d.winner-43]);
+    else if(d.tie) append(L"НЕОДНОЗНАЧНЫЙ РЕЗУЛЬТАТ\r\n");
+    else append(L"НЕДОСТАТОЧНО ДАННЫХ\r\n");
+    if (d.candidates>1){
+        append(L"Варианты по сети: ");
+        bool first=true;
+        for(int j=0;j<4;++j) if(d.reached[j]){
+            append(L"%ls%ls",first?L"":L", ",labels[43+j]);first=false;
+        }
+        append(L".\r\n");
+    }
+    if (d.awaitingMRI) append(L"Для уточнения опухолевой ветви нужны сведения о контрастировании на МРТ.\r\n");
+    append(L"\r\nМЕТОДЫ ЛЕЧЕНИЯ:\r\n");
+    if (!d.winner){
+        append(L"Методы лечения не определены. Требуется уточнение диагноза.\r\n");
+    } else if (d.winner==46){
+        append(L"1. Хирургическое лечение.\r\n2. Лучевая терапия.\r\n3. Химиотерапия.\r\n");
+        append(L"Тактику определяет онколог после подтверждения диагноза и уточнения стадии.\r\n");
+    } else {
+        if(tokens(50))append(L"1. Гормональная терапия прогестагенами с учётом планирования беременности.\r\n");
+        else if(tokens(51))append(L"1. Гормональная терапия с учётом противопоказаний и репродуктивных планов.\r\n");
+        else append(L"1. Выбор гормональной терапии после уточнения планов беременности.\r\n");
+        append(L"2. Симптоматическая помощь при боли, в том числе НПВС по назначению врача.\r\n");
+        append(L"3. Препараты железа при подтверждённом дефиците.\r\n");
+        if(tokens(55))append(L"4. Наблюдение у гинеколога и контрольное УЗИ по плану врача.\r\n");
+    }
+    append(L"\r\n\r\nОБЩИЕ РЕКОМЕНДАЦИИ:\r\n");
+    append(L"• Обратиться к гинекологу для уточнения диагноза.\r\n");
+    if(d.reached[3] || d.awaitingMRI)append(L"• Обсудить с врачом консультацию онкогинеколога и гистологическое исследование.\r\n");
+    append(L"• Взять на консультацию результаты обследований.\r\n");
+    append(L"• При обильном кровотечении или резкой боли обратиться за неотложной помощью.\r\n");
+    append(L"\r\n\r\nПРИМЕЧАНИЕ: ");
+    if(d.tie)append(L"У нескольких вариантов одинаковая сумма баллов.\r\n");
+    else if(d.candidates>1)append(L"Совпали признаки нескольких заболеваний. Нужна оценка специалиста.\r\n");
+    else if(!d.winner)append(L"Отсутствие результата не исключает заболевания.\r\n");
+    else append(L"Баллы отражают число совпадений с таблицей признаков.\r\n");
+    append(L"Это учебная модель. Вывод программы не заменяет диагноз и назначения врача.");
+}
+
 HFONT font(int size,int weight){
-    return CreateFontW(-px(size),0,0,0,weight,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
+    return CreateFontW(-px(size),0,0,0,weight,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Arial");
+}
+HWND item(const wchar_t* type,const wchar_t* name,int x,int y,int w,int h,DWORD style,int id,HFONT f){
+    HWND control=CreateWindowExW(0,type,name,WS_CHILD|WS_VISIBLE|style,px(x),px(y),px(w),px(h),
+        win,(HMENU)(INT_PTR)id,instance,nullptr);
+    SendMessageW(control,WM_SETFONT,(WPARAM)f,TRUE);
+    return control;
+}
+bool checked(HWND h){return SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;}
+void check(HWND h,bool v){SendMessageW(h,BM_SETCHECK,v?BST_CHECKED:BST_UNCHECKED,0);}
+void group(const wchar_t* name,int a,int b,int x,int y){
+    item(L"STATIC",name,x,y,460,24,SS_LEFT,0,bold);
+    for(int p=a;p<=b;++p)
+        box[p]=item(L"BUTTON",labels[p],x,y+26+(p-a)*25,470,24,WS_TABSTOP|BS_AUTOCHECKBOX,100+p,body);
+}
+void button(const wchar_t* name,int x,int w,int id){
+    item(L"BUTTON",name,x,584,w,38,WS_TABSTOP|(id==7?BS_DEFPUSHBUTTON:BS_PUSHBUTTON),id,id==7?bold:body);
+}
+void load(int k){
+    for(int p=1;p<=58;++p)if(box[p]){
+        bool v=false;
+        for(int j:examples[k])if(j==p)v=true;
+        check(box[p],v);
+    }
 }
 void init(){
-    white=CreateSolidBrush(RGB(255,255,255));
-    title=font(22,700);bold=font(17,700);body=font(16,400);
-    caption=item(L"STATIC",L"",24,13,710,30,0,0,title);
-    group(L"Анамнез",1,11,24,53);
-    group(L"Осмотр гинеколога",16,21,24,365);
-    group(L"УЗИ",26,35,521,53);
-    group(L"МРТ",41,42,521,339);
-    group(L"Планирование беременности",48,49,521,424);
-    numberLabel=item(L"STATIC",L"",790,17,210,26,0,0,bold);
-    label(L"Учебная модель. Отметьте признаки или загрузите один из четырёх примеров.",24,558,945,body);
+    bold=font(17,700);body=font(16,400);printFont=font(18,400);
+    group(L"Анамнез пациентки",1,11,26,21);
+    group(L"Осмотр гинеколога",16,21,26,344);
+    group(L"УЗИ",26,35,521,21);
+    group(L"МРТ",41,42,521,317);
+    group(L"Планирование беременности",48,49,521,421);
+    item(L"STATIC",L"Отметьте выявленные признаки или выберите учебный пример.",26,547,920,24,SS_LEFT,0,body);
     for(int i=1;i<=4;++i){
-        wchar_t s[32];swprintf(s,32,L"Пример %d",i);
-        button(s,24+(i-1)*110,597,103,i);
+        wchar_t s[24];swprintf(s,24,L"Пример %d",i);
+        button(s,26+(i-1)*115,105,i);
     }
-    button(L"Сбросить",472,597,117,5);
-    button(L"Один шаг",690,597,148,6);
-    button(L"Выполнить",850,597,148,7);
-    report=item(L"EDIT",L"",24,51,974,527,ES_LEFT|ES_MULTILINE|ES_READONLY|WS_VSCROLL|WS_TABSTOP|WS_BORDER|ES_AUTOVSCROLL,80,body);
-    SendMessageW(report,EM_SETMARGINS,EC_LEFTMARGIN|EC_RIGHTMARGIN,MAKELPARAM(px(10),px(10)));
-    button(L"К вводу",24,597,136,10);
-    button(L"Копировать результат",177,597,230,9);
-    button(L"Назад на шаг",430,597,154,8);
+    button(L"Сбросить",608,136,5);
+    button(L"Выполнение",763,220,7);
     load(0);
+}
+LRESULT CALLBACK resultProc(HWND h,UINT msg,WPARAM wp,LPARAM lp){
+    switch(msg){
+    case WM_CREATE:
+        report=CreateWindowExW(WS_EX_CLIENTEDGE,L"EDIT",text,
+            WS_CHILD|WS_VISIBLE|WS_TABSTOP|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,
+            0,0,0,0,h,(HMENU)80,instance,nullptr);
+        SendMessageW(report,WM_SETFONT,(WPARAM)printFont,TRUE);
+        SendMessageW(report,EM_SETMARGINS,EC_LEFTMARGIN|EC_RIGHTMARGIN,MAKELPARAM(px(6),px(6)));
+        SendMessageW(report,EM_SETSEL,0,0);
+        return 0;
+    case WM_SIZE:
+        if(wp!=SIZE_MINIMIZED)MoveWindow(report,px(12),px(12),LOWORD(lp)-px(24),HIWORD(lp)-px(24),TRUE);
+        return 0;
+    case WM_GETMINMAXINFO:{
+        MINMAXINFO* m=(MINMAXINFO*)lp;m->ptMinTrackSize={px(420),px(310)};return 0;
+    }
+    case WM_CTLCOLORSTATIC:case WM_CTLCOLOREDIT:
+        SetTextColor((HDC)wp,RGB(14,14,18));SetBkColor((HDC)wp,RGB(255,255,255));return (LRESULT)white;
+    case WM_COMMAND: if(LOWORD(wp)==IDCANCEL){SendMessageW(h,WM_CLOSE,0,0);return 0;} break;
+    case WM_CLOSE:EnableWindow(win,TRUE);DestroyWindow(h);SetActiveWindow(win);return 0;
+    case WM_DESTROY:results=nullptr;report=nullptr;return 0;
+    }
+    return DefWindowProcW(h,msg,wp,lp);
+}
+void calculate(){
+    bool input[59]{};
+    for(int p=1;p<=58;++p)input[p]=box[p] && checked(box[p]);
+    formatResult(diagnose(input));
+    RECT r{0,0,px(910),px(650)},parent{};
+    GetWindowRect(win,&parent);
+    AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW,FALSE);
+    int w=r.right-r.left,h=r.bottom-r.top;
+    results=CreateWindowW(L"PetriReport",L"Результаты диагностики и рекомендации",WS_OVERLAPPEDWINDOW,
+        (parent.left+parent.right-w)/2,(parent.top+parent.bottom-h)/2,w,h,win,nullptr,instance,nullptr);
+    if(!results){MessageBoxW(win,L"Не удалось открыть результаты.",L"Ошибка",MB_ICONERROR);return;}
+    EnableWindow(win,FALSE);ShowWindow(results,SW_SHOW);SetFocus(report);
+    SendMessageW(report,EM_SETSEL,0,0);
+    SendMessageW(report,EM_SCROLLCARET,0,0);
 }
 LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp){
     switch(msg){
     case WM_CREATE:win=h;init();return 0;
     case WM_CTLCOLORSTATIC:case WM_CTLCOLORBTN:
-        SetTextColor((HDC)wp,RGB(20,50,82));SetBkColor((HDC)wp,RGB(255,255,255));return (LRESULT)white;
+        SetTextColor((HDC)wp,RGB(16,17,46));SetBkColor((HDC)wp,inputBG);return (LRESULT)lavender;
     case WM_COMMAND:{
         if(HIWORD(wp)!=BN_CLICKED)break;
         int id=LOWORD(wp);
         if(id>=1&&id<=4)load(id);
         else if(id==5)load(0);
-        else if(id==6)calculate(steps+1);
-        else if(id==7)calculate(256);
-        else if(id==8)calculate(steps?steps-1:0);
-        else if(id==9){SendMessageW(report,EM_SETSEL,0,-1);SendMessageW(report,WM_COPY,0,0);SendMessageW(report,EM_SETSEL,0,0);}
-        else if(id==10)display(false);
+        else if(id==7)calculate();
         else if(id>=101&&id<=158){
             int p=id-100;
             if(checked(box[p])){
@@ -209,7 +235,6 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp){
                 if(p==48||p==49)check(box[97-p],false);
                 if(p==29||p==30)check(box[59-p],false);
             }
-            changed();
         }
         return 0;
     }
@@ -221,21 +246,35 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp){
 int WINAPI wWinMain(HINSTANCE hi,HINSTANCE,LPWSTR,int show){
     instance=hi;SetProcessDPIAware();InitCommonControls();
     HDC dc=GetDC(nullptr);scale=GetDeviceCaps(dc,LOGPIXELSY)*100/96;ReleaseDC(nullptr,dc);
-    RECT desktop{};SystemParametersInfoW(SPI_GETWORKAREA,0,&desktop,0);
-    if(desktop.bottom>desktop.top+60 && px(654)>desktop.bottom-desktop.top-60)scale=(desktop.bottom-desktop.top-60)*100/654;
-    if(desktop.right>desktop.left+30 && px(1022)>desktop.right-desktop.left-30)scale=(desktop.right-desktop.left-30)*100/1022;
+    RECT desk{};SystemParametersInfoW(SPI_GETWORKAREA,0,&desk,0);
+    if(desk.bottom>desk.top+80 && px(650)>desk.bottom-desk.top-80)scale=(desk.bottom-desk.top-80)*100/650;
+    if(desk.right>desk.left+40 && px(1010)>desk.right-desk.left-40)scale=(desk.right-desk.left-40)*100/1010;
+    lavender=CreateSolidBrush(inputBG);
+    white=CreateSolidBrush(RGB(255,255,255));pink=CreateSolidBrush(RGB(250,198,211));
     WNDCLASSW w{};w.lpfnWndProc=proc;w.hInstance=hi;w.lpszClassName=L"PetriNet58";
-    w.hCursor=LoadCursorW(nullptr,IDC_ARROW);w.hbrBackground=(HBRUSH)GetStockObject(WHITE_BRUSH);
+    w.hCursor=LoadCursorW(nullptr,IDC_ARROW);w.hbrBackground=lavender;
+    if(!RegisterClassW(&w))return 1;
+    w.lpfnWndProc=resultProc;w.lpszClassName=L"PetriReport";w.hbrBackground=pink;
     if(!RegisterClassW(&w))return 1;
     DWORD style=WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;
-    RECT r{0,0,px(1022),px(654)};AdjustWindowRect(&r,style,FALSE);
-    HWND h=CreateWindowW(w.lpszClassName,L"Сеть Петри   •   58 позиций и 47 переходов",style,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,nullptr,nullptr,hi,nullptr);
+    RECT r{0,0,px(1010),px(650)};AdjustWindowRect(&r,style,FALSE);
+    int width=r.right-r.left,height=r.bottom-r.top;
+    HWND h=CreateWindowW(L"PetriNet58",L"Диагностика гинекологических заболеваний  •  Учебная модель",style,
+        (desk.left+desk.right-width)/2,(desk.top+desk.bottom-height)/2,width,height,nullptr,nullptr,hi,nullptr);
     if(!h)return 2;
     ShowWindow(h,show);UpdateWindow(h);
     MSG msg{};
     while(GetMessageW(&msg,nullptr,0,0)>0){
-        if(!IsDialogMessageW(h,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
+        if(msg.message==WM_KEYDOWN){
+            if(results && msg.wParam==VK_ESCAPE){SendMessageW(results,WM_CLOSE,0,0);continue;}
+            if(results && msg.wParam=='A' && (GetKeyState(VK_CONTROL)&0x8000)){
+                SendMessageW(report,EM_SETSEL,0,-1);continue;
+            }
+            if(!results && msg.wParam==VK_RETURN){calculate();continue;}
+        }
+        if(!IsDialogMessageW(results?results:h,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
     }
-    DeleteObject(body);DeleteObject(bold);DeleteObject(title);DeleteObject(white);
+    DeleteObject(body);DeleteObject(bold);DeleteObject(printFont);
+    DeleteObject(white);DeleteObject(pink);DeleteObject(lavender);
     return 0;
 }

@@ -1,5 +1,5 @@
 // Сеть из петри.vsdx. Нулевая ячейка не используется.
-// Одинаковое вычислительное ядро для Windows и WebAssembly.
+// Правила сети и оценка признаков для приложения Windows.
 #include "model.h"
 namespace {
 struct Input { int place, weight; };
@@ -74,4 +74,36 @@ int output_weight(int t,int p) {
         for(int q:rules[t].out) if(q==p) return 1;
     return 0;
 }
+}
+
+Diagnosis diagnose(const bool selected[59]) {
+    struct Sign { int place; int plus[4]; };
+    static constexpr Sign signs[] = {
+#include "signs.inc"
+    };
+    Diagnosis result;
+    petri_reset(0);
+    for (int p=1;p<=58;++p) if (selected[p]) mark(p,1);
+    for (auto& row : signs) {
+        if (!selected[row.place]) continue;
+        for (int j=0;j<4;++j) result.scores[j]+=row.plus[j];
+    }
+    petri_run();
+    // Переходы d41–d44 расходуют фишки диагноза, поэтому проверяем
+    // достижение позиции за весь расчёт, а не только её остаток.
+    for (int j=0;j<4;++j) {
+        result.reached[j]=maximum(43+j)>0;
+        if (!result.reached[j]) continue;
+        ++result.candidates;
+        if (result.scores[j]>result.best) {
+            result.best=result.scores[j];
+            result.winner=43+j;
+            result.tie=false;
+        } else if (result.scores[j]==result.best) {
+            result.winner=0;
+            result.tie=true;
+        }
+    }
+    result.awaitingMRI=tokens(40)>0;
+    return result;
 }

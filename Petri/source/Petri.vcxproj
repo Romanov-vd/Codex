@@ -39,8 +39,9 @@
     <ClInclude Include="model.h"/>
     <None Include="rules.inc"/>
     <None Include="transitions.csv"/>
-    <None Include="ui.html"/>
-    <None Include="build_web.py"/>
+    <None Include="signs.inc"/>
+    <ClInclude Include="examples.h"/>
+    <None Include="tests.cpp"/>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
